@@ -1093,9 +1093,9 @@ PRINT
 
   .slip-gaji {
     width: 100% !important;
-    height: 91mm !important;
+    height: 135mm !important;
     margin: 0 !important;
-    margin-bottom: 3mm !important;
+    margin-bottom: 9mm !important;
     padding: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
@@ -1105,7 +1105,7 @@ PRINT
     page-break-inside: avoid;
   }
 
-  .slip-gaji:nth-child(3n) {
+  .slip-gaji:nth-child(2n) {
     margin-bottom: 0 !important;
     break-after: page;
     page-break-after: always;
@@ -1121,40 +1121,40 @@ PRINT
     width: 100% !important;
     box-sizing: border-box !important;
     height: 100% !important;
-    font-size: 7.5pt !important;
+    font-size: 11pt !important;
     line-height: 1.05 !important;
-    background-size: 18mm 4.2mm !important;
+    background-size: 27mm 6.2mm !important;
   }
 
   .slip-sheet-head {
-    grid-template-columns: 1fr 70mm !important;
-    min-height: 12.5mm !important;
+    grid-template-columns: 1fr 104mm !important;
+    min-height: 18.5mm !important;
   }
 
   .slip-brand {
-    gap: 1.5mm !important;
-    padding: 1mm 1.5mm !important;
+    gap: 2.2mm !important;
+    padding: 1.5mm 2.2mm !important;
   }
 
   .slip-brand img {
-    width: 10.5mm !important;
-    height: 10.5mm !important;
+    width: 15.5mm !important;
+    height: 15.5mm !important;
   }
 
   .slip-brand strong,
   .slip-receipt-title strong {
-    font-size: 8pt !important;
+    font-size: 12pt !important;
     line-height: 1 !important;
   }
 
   .slip-receipt-title {
-    padding: 1mm 1.5mm !important;
-    font-size: 7.5pt !important;
+    padding: 1.5mm 2.2mm !important;
+    font-size: 11pt !important;
   }
 
   .slip-receipt-title div {
-    grid-template-columns: 36mm 1fr !important;
-    gap: 1mm !important;
+    grid-template-columns: 53mm 1fr !important;
+    gap: 1.5mm !important;
   }
 
   .slip-summary {
@@ -1162,10 +1162,10 @@ PRINT
   }
 
   .slip-summary div {
-    grid-template-columns: 20mm 1fr !important;
-    min-height: 3.4mm !important;
-    padding: 0.4mm 1mm !important;
-    font-size: 6.3pt !important;
+    grid-template-columns: 30mm 1fr !important;
+    min-height: 5mm !important;
+    padding: 0.6mm 1.5mm !important;
+    font-size: 9.5pt !important;
   }
 
   .slip-days-table {
@@ -1180,9 +1180,9 @@ PRINT
   .slip-days-table th,
   .slip-days-table td {
     box-sizing: border-box !important;
-    padding: 0.18mm 0.3mm !important;
-    height: 2.7mm !important;
-    font-size: 5.2pt !important;
+    padding: 0.3mm 0.5mm !important;
+    height: 4mm !important;
+    font-size: 8pt !important;
     line-height: 1 !important;
     border: 1px solid #111 !important;
     overflow: visible !important;
@@ -1213,33 +1213,33 @@ PRINT
   }
 
   .slip-terbilang {
-    min-height: 3.5mm !important;
-    padding: 0.45mm 1mm !important;
-    font-size: 6.4pt !important;
+    min-height: 5.2mm !important;
+    padding: 0.7mm 1.5mm !important;
+    font-size: 9.5pt !important;
   }
 
   .slip-terms {
-    padding: 0.4mm 1mm !important;
-    font-size: 5.8pt !important;
+    padding: 0.6mm 1.5mm !important;
+    font-size: 8.5pt !important;
   }
 
   .slip-footer {
-    min-height: 18mm !important;
-    padding-top: 1mm !important;
-    font-size: 6.7pt !important;
+    min-height: 27mm !important;
+    padding-top: 1.5mm !important;
+    font-size: 10pt !important;
   }
 
   .ttd-box {
-    min-height: 17mm !important;
+    min-height: 25mm !important;
   }
 
   .ttd-space {
-    height: 12mm !important;
+    height: 18mm !important;
   }
 
   .ttd-signature-img {
-    width: 31mm !important;
-    height: 10.5mm !important;
+    width: 46mm !important;
+    height: 15.5mm !important;
   }
 
 }
