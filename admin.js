@@ -57,6 +57,14 @@ const btnBatalHapusRelawan = document.getElementById("btnBatalHapusRelawan");
 const btnConfirmHapusRelawan = document.getElementById("btnConfirmHapusRelawan");
 
 const btnAbsenManual = document.getElementById("btnAbsenManual");
+const btnPulangkanSemua = document.getElementById("btnPulangkanSemua");
+const btnPilihRelawanPulang = document.getElementById("btnPilihRelawanPulang");
+const pulangkanModal = document.getElementById("pulangkanModal");
+const closePulangkanModal = document.getElementById("closePulangkanModal");
+const pulangkanTanggalInfo = document.getElementById("pulangkanTanggalInfo");
+const pulangkanPilihSemua = document.getElementById("pulangkanPilihSemua");
+const pulangkanRelawanList = document.getElementById("pulangkanRelawanList");
+const btnSimpanPulangkan = document.getElementById("btnSimpanPulangkan");
 const btnCekDatabaseAbsensi = document.getElementById("btnCekDatabaseAbsensi");
 const manualModal = document.getElementById("manualModal");
 const closeManualModal = document.getElementById("closeManualModal");
@@ -102,6 +110,7 @@ const settingNamaLokasi = document.getElementById("settingNamaLokasi");
 const settingLatitude = document.getElementById("settingLatitude");
 const settingLongitude = document.getElementById("settingLongitude");
 const settingRadius = document.getElementById("settingRadius");
+const settingValidasiLokasi = document.getElementById("settingValidasiLokasi");
 const btnAmbilLokasi = document.getElementById("btnAmbilLokasi");
 const btnSimpanLokasi = document.getElementById("btnSimpanLokasi");
 
@@ -590,6 +599,9 @@ async function loadSettingLokasi() {
       settingLatitude.value = data.latitude || "";
       settingLongitude.value = data.longitude || "";
       settingRadius.value = data.radius || "";
+      settingValidasiLokasi.checked = data.validasiLokasi !== false;
+    } else {
+      settingValidasiLokasi.checked = true;
     }
 
   } catch (error) {
@@ -644,6 +656,7 @@ function buatRekapExport(dataHari) {
 
     if (!rekap[data.relawanId]) {
       rekap[data.relawanId] = {
+        relawanId: data.relawanId,
         nama: data.nama || "-",
         divisi: normalizeDivisi(data.divisi) || "-",
         masuk: null,
@@ -690,6 +703,7 @@ function buatRekap() {
 
     if (!rekap[data.relawanId]) {
       rekap[data.relawanId] = {
+        relawanId: data.relawanId,
         nama: data.nama || "-",
         divisi: normalizeDivisi(data.divisi) || "-",
         masuk: null,
@@ -716,6 +730,138 @@ function buatRekap() {
   });
 
   return Object.values(rekap);
+}
+
+async function getRelawanBelumPulangTerfilter() {
+  if (!filterHari.value) {
+    alert("Pilih tanggal absensi terlebih dahulu.");
+    return null;
+  }
+
+  const snapshot = await getDocs(query(
+    collection(db, "absensi"),
+    where("tanggal", "==", filterHari.value)
+  ));
+  const rekapTanggal = {};
+  snapshot.forEach((dokumen) => {
+    const data = dokumen.data();
+    if (data.tipe !== "masuk" && data.tipe !== "pulang") return;
+    const item = rekapTanggal[data.relawanId] || {
+      relawanId: data.relawanId,
+      nama: data.nama || "-",
+      divisi: normalizeDivisi(data.divisi) || "-",
+      masuk: false,
+      pulang: false
+    };
+    if (data.tipe === "masuk") item.masuk = true;
+    if (data.tipe === "pulang") item.pulang = true;
+    rekapTanggal[data.relawanId] = item;
+  });
+
+  const keyword = searchRelawan.value.trim().toLowerCase();
+  return Object.values(rekapTanggal)
+    .filter((item) => item.masuk && !item.pulang)
+    .filter((item) => filterDivisi.value === "semua" || item.divisi === filterDivisi.value)
+    .filter((item) => !keyword || (item.nama || "").toLowerCase().includes(keyword))
+    .sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
+}
+
+async function bukaPulangkanModal() {
+  let belumPulangList;
+  try {
+    belumPulangList = await getRelawanBelumPulangTerfilter();
+  } catch (error) {
+    console.error(error);
+    alert("Gagal memuat daftar relawan yang belum pulang.");
+    return;
+  }
+  if (!belumPulangList) return;
+
+  pulangkanTanggalInfo.textContent = `Tanggal absensi: ${filterHari.value}. Pilih relawan yang akan dicatat sudah pulang.`;
+  pulangkanPilihSemua.checked = false;
+  pulangkanPilihSemua.disabled = belumPulangList.length === 0;
+
+  if (!belumPulangList.length) {
+    pulangkanRelawanList.innerHTML = '<p class="empty-state">Tidak ada relawan yang belum pulang pada tanggal dan filter ini.</p>';
+  } else {
+    pulangkanRelawanList.innerHTML = belumPulangList.map((item) => `
+      <label class="pulangkan-relawan-option">
+        <input type="checkbox" value="${escapeHtml(item.relawanId)}">
+        <span><strong>${escapeHtml(item.nama)}</strong><small>${escapeHtml(item.divisi)}</small></span>
+      </label>
+    `).join("");
+  }
+
+  pulangkanModal.classList.add("show");
+}
+
+async function simpanAbsenPulangTerpilih(relawanIds) {
+  if (!relawanIds.length) {
+    alert("Pilih minimal satu relawan.");
+    return;
+  }
+
+  const tanggal = filterHari.value;
+  const hari = tanggalKeHari(tanggal);
+  const waktu = Timestamp.now();
+  btnSimpanPulangkan.disabled = true;
+
+  try {
+    const snapshot = await getDocs(query(
+      collection(db, "absensi"),
+      where("tanggal", "==", tanggal)
+    ));
+    const statusHarian = new Map();
+    snapshot.forEach((dokumen) => {
+      const data = dokumen.data();
+      const status = statusHarian.get(data.relawanId) || { masuk: false, pulang: false };
+      if (data.tipe === "masuk") status.masuk = true;
+      if (data.tipe === "pulang") status.pulang = true;
+      statusHarian.set(data.relawanId, status);
+    });
+    const masihBelumPulang = relawanIds.filter((id) => {
+      const status = statusHarian.get(id);
+      return status?.masuk && !status.pulang;
+    });
+    if (!masihBelumPulang.length) {
+      pulangkanModal.classList.remove("show");
+      alert("Semua relawan yang dipilih sudah memiliki absen pulang.");
+      return;
+    }
+
+    for (let offset = 0; offset < masihBelumPulang.length; offset += 450) {
+      const batch = writeBatch(db);
+      masihBelumPulang.slice(offset, offset + 450).forEach((relawanId) => {
+        const relawan = semuaRelawan.find((item) => item.id === relawanId);
+        if (!relawan) return;
+
+        const ref = doc(collection(db, "absensi"));
+        batch.set(ref, {
+          relawanId: relawan.id,
+          nama: relawan.nama,
+          divisi: relawan.divisi,
+          tipe: "pulang",
+          hari,
+          tanggal,
+          waktu,
+          manual: true,
+          foto: "",
+          lokasi: null,
+          keterangan: "Absen pulang dicatat oleh admin",
+          dibuatOleh: auth.currentUser.uid
+        });
+      });
+      await batch.commit();
+    }
+
+    pulangkanModal.classList.remove("show");
+    alert(`Absen pulang berhasil dicatat untuk ${masihBelumPulang.length} relawan.`);
+  } catch (error) {
+    console.error(error);
+    alert("Gagal menyimpan absen pulang. Coba lagi.");
+  } finally {
+    btnSimpanPulangkan.disabled = false;
+  }
 }
 
 function renderDashboard() {
@@ -1547,6 +1693,44 @@ btnAbsenManual.addEventListener("click", async () => {
   manualRealtimeGroup.style.display = "block";
 
   manualModal.classList.add("show");
+});
+
+btnPulangkanSemua.addEventListener("click", async () => {
+  let kandidat;
+  try {
+    kandidat = await getRelawanBelumPulangTerfilter();
+  } catch (error) {
+    console.error(error);
+    alert("Gagal memuat daftar relawan yang belum pulang.");
+    return;
+  }
+  if (!kandidat) return;
+  if (!kandidat.length) {
+    alert("Tidak ada relawan yang belum pulang pada tanggal dan filter ini.");
+    return;
+  }
+  const konfirmasi = confirm(`Catat absen pulang untuk semua ${kandidat.length} relawan yang belum pulang?`);
+  if (!konfirmasi) return;
+  await simpanAbsenPulangTerpilih(kandidat.map((item) => item.relawanId));
+});
+btnPilihRelawanPulang.addEventListener("click", bukaPulangkanModal);
+closePulangkanModal.addEventListener("click", () => pulangkanModal.classList.remove("show"));
+pulangkanModal.addEventListener("click", (event) => {
+  if (event.target === pulangkanModal) pulangkanModal.classList.remove("show");
+});
+pulangkanPilihSemua.addEventListener("change", () => {
+  pulangkanRelawanList.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+    checkbox.checked = pulangkanPilihSemua.checked;
+  });
+});
+pulangkanRelawanList.addEventListener("change", () => {
+  const checkboxes = [...pulangkanRelawanList.querySelectorAll('input[type="checkbox"]')];
+  pulangkanPilihSemua.checked = checkboxes.length > 0 && checkboxes.every((checkbox) => checkbox.checked);
+});
+btnSimpanPulangkan.addEventListener("click", () => {
+  const ids = [...pulangkanRelawanList.querySelectorAll('input[type="checkbox"]:checked')]
+    .map((checkbox) => checkbox.value);
+  simpanAbsenPulangTerpilih(ids);
 });
 
 closeManualModal.addEventListener("click", () => {
@@ -2460,7 +2644,8 @@ btnSimpanLokasi.addEventListener("click", async () => {
   const longitude = Number(settingLongitude.value);
   const radius = Number(settingRadius.value);
 
-  if (!nama || !latitude || !longitude || !radius) {
+  const validasiLokasi = settingValidasiLokasi.checked;
+  if (validasiLokasi && (!nama || !Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(radius) || radius <= 0)) {
     alert("Lengkapi semua data lokasi.");
     return;
   }
@@ -2471,9 +2656,10 @@ btnSimpanLokasi.addEventListener("click", async () => {
       latitude,
       longitude,
       radius,
+      validasiLokasi,
       updatedAt: Timestamp.now(),
       updatedBy: auth.currentUser.uid
-    });
+    }, { merge: true });
 
     alert("Setting lokasi berhasil disimpan ✅");
 

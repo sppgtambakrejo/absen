@@ -2,6 +2,8 @@ import { db, auth } from "./firebase-config.js";
 
 import {
   collection,
+  doc,
+  getDoc,
   getDocs,
   addDoc,
   query,
@@ -551,24 +553,39 @@ async function prosesAbsen(tipe, fotoBase64 = "") {
   return;
 }
 
-    statusText.innerText = "Mengecek GPS...";
+    const settingSnap = await getDoc(doc(db, "settings", "lokasi"));
+    const settingLokasi = settingSnap.exists() ? settingSnap.data() : {};
+    const validasiLokasi = settingLokasi.validasiLokasi !== false;
+    let lokasi = null;
+    let jarak = null;
 
-    const lokasi = await getLokasiUser();
+    if (validasiLokasi) {
+      statusText.innerText = "Mengecek GPS...";
+      lokasi = await getLokasiUser();
 
-    const jarak = hitungJarakMeter(
-      lokasi.lat,
-      lokasi.lng,
-      LOKASI_DAPUR.lat,
-      LOKASI_DAPUR.lng
-    );
+      const latitude = Number(settingLokasi.latitude);
+      const longitude = Number(settingLokasi.longitude);
+      const targetLokasi = Number.isFinite(latitude) && Number.isFinite(longitude)
+        ? { lat: latitude, lng: longitude }
+        : LOKASI_DAPUR;
+      const radiusMeter = Number(settingLokasi.radius) > 0
+        ? Number(settingLokasi.radius)
+        : RADIUS_METER;
 
-    statusText.innerText = `GPS berhasil ✅ Jarak ${Math.round(jarak)} meter`;
+      jarak = hitungJarakMeter(
+        lokasi.lat,
+        lokasi.lng,
+        targetLokasi.lat,
+        targetLokasi.lng
+      );
 
-    if (jarak > RADIUS_METER) {
-      statusText.innerText =
-        `Diluar radius (${Math.round(jarak)} meter).`;
-      getarGagal();
-      return;
+      statusText.innerText = `GPS berhasil - Jarak ${Math.round(jarak)} meter`;
+
+      if (jarak > radiusMeter) {
+        statusText.innerText = `Diluar radius (${Math.round(jarak)} meter).`;
+        getarGagal();
+        return;
+      }
     }
 
     statusText.innerText = "Cek absensi...";
@@ -644,14 +661,14 @@ async function prosesAbsen(tipe, fotoBase64 = "") {
       tanggal: tanggalHariIni(),
       waktu: serverTimestamp(),
       foto: fotoUrl,
-      lokasi: {
+      lokasi: lokasi ? {
         lat: lokasi.lat,
         lng: lokasi.lng,
         jarakMeter: Math.round(jarak),
         accuracyMeter: Math.round(lokasi.accuracy),
         sampleCount: lokasi.sampleCount,
         fakeGpsCheck: lokasi.fakeGpsCheck
-      },
+      } : null,
       dibuatOleh: auth.currentUser.uid
     });
 

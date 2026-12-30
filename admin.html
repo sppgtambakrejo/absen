@@ -165,6 +165,15 @@ class="export-btn">
 
   </button>
 
+  <button id="btnPulangkanSemua" class="export-btn">
+    <i class="fa-solid fa-person-walking-arrow-right"></i>
+    Pulangkan Semua Belum Pulang
+  </button>
+  <button id="btnPilihRelawanPulang" class="export-btn">
+    <i class="fa-solid fa-list-check"></i>
+    Pilih Relawan
+  </button>
+
 </div>
 
 
@@ -334,6 +343,14 @@ class="monitoring-list">
 
     <h2>Setting Lokasi Absen</h2>
     <p>Atur titik lokasi dapur dan radius maksimal absensi.</p>
+
+    <label class="setting-location-toggle" for="settingValidasiLokasi">
+      <input type="checkbox" id="settingValidasiLokasi" checked>
+      <span class="setting-location-toggle-copy">
+        <strong>Wajibkan lokasi saat absen</strong>
+        <small>Jika dinonaktifkan, relawan dapat absen dari mana saja tanpa GPS.</small>
+      </span>
+    </label>
 
     <div class="form-grid">
 
@@ -554,6 +571,26 @@ class="manual-textarea"></textarea>
 
   </div>
 
+</div>
+
+<div id="pulangkanModal" class="manual-modal">
+  <div class="manual-box">
+    <div class="manual-header">
+      <h2>Pulangkan Relawan</h2>
+      <button id="closePulangkanModal" aria-label="Tutup">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <p id="pulangkanTanggalInfo" class="confirm-text"></p>
+    <label class="pulangkan-select-all">
+      <input type="checkbox" id="pulangkanPilihSemua">
+      Pilih semua relawan yang belum pulang
+    </label>
+    <div id="pulangkanRelawanList" class="pulangkan-relawan-list"></div>
+    <button id="btnSimpanPulangkan" class="btn-save-manual">
+      Simpan Absen Pulang Terpilih
+    </button>
+  </div>
 </div>
 
 <div id="editAbsensiModal" class="manual-modal">

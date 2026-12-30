@@ -868,6 +868,30 @@ SEARCH
   gap:14px;
 }
 
+.setting-location-toggle{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 16px;
+  margin:0 0 16px;
+  border:1px solid #e5e7eb;
+  border-radius:16px;
+  background:#f9fafb;
+  cursor:pointer;
+}
+
+.setting-location-toggle input{
+  width:20px;
+  height:20px;
+  accent-color:#16a34a;
+  flex:0 0 auto;
+}
+
+.setting-location-toggle-copy strong,
+.setting-location-toggle-copy small{display:block}
+.setting-location-toggle-copy strong{color:#111827;font-size:14px}
+.setting-location-toggle-copy small{color:#6b7280;font-size:12px;margin-top:3px}
+
 .form-grid input,
 .form-grid select,
 #searchDataRelawan{
@@ -1394,6 +1418,36 @@ SEARCH
 .database-edit-box{
   max-width:520px;
 }
+
+.pulangkan-select-all,
+.pulangkan-relawan-option{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 14px;
+  border:1px solid #e5e7eb;
+  border-radius:14px;
+  margin:10px 0;
+  cursor:pointer;
+}
+
+.pulangkan-select-all input,
+.pulangkan-relawan-option input{
+  width:18px;
+  height:18px;
+  accent-color:#16a34a;
+  flex:0 0 auto;
+}
+
+.pulangkan-relawan-list{
+  max-height:45vh;
+  overflow:auto;
+}
+
+.pulangkan-relawan-option span,
+.pulangkan-relawan-option strong,
+.pulangkan-relawan-option small{display:block}
+.pulangkan-relawan-option small{color:#6b7280;font-size:12px;margin-top:3px}
 
 @media(max-width:768px){
   .manual-modal{
